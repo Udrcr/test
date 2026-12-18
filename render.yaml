@@ -1,0 +1,25 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: macro-tracker
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: macro-db
+          property: connectionString
+      - key: USDA_API_KEY      # free key: https://fdc.nal.usda.gov/api-key-signup
+        sync: false
+      - key: APP_PASSWORD      # locks the site; any username + this password
+        sync: false
+
+databases:
+  - name: macro-db
+    plan: free               # free Postgres expires after 30 days; upgrade or point DATABASE_URL elsewhere
+    databaseName: macros
